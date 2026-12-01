@@ -4,7 +4,7 @@
 
 class AttributeCalculator {
     public:
-        float calculateTemperature(float elevation, float latitude) const;
-        Biome determineBiome(float elevation, float temperature) const;
+        float calculateTemperature(float elevationNorm, float latitudeNorm) const;
+        Biome determineBiome(float elevationNorm, float temperature) const;
         void calculateAttributes(World& world) const;
 };
