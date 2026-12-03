@@ -9,17 +9,17 @@ class NoiseGenerator {
             float vy;
         };
 
-        Vector2 getGradient(int x, int y) const;
         std::uint32_t hash(int x, int y) const;
+        Vector2 getGradient(int x, int y) const;
         float dotProduct(Vector2 v1, Vector2 v2) const;
         float lerp(float a, float b, float t) const;
         float fade(float t) const;
     
     public:
-        NoiseGenerator() : seed(0) {}
+        NoiseGenerator();
         NoiseGenerator(int seed) : seed(seed) {}
 
+        int getSeed() const;
         float getNoise(float x, float y) const;
         float getOctaveNoise(float x, float y) const;
-        void setSeed(int seed);
 };
