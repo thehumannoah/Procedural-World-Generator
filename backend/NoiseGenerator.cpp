@@ -1,26 +1,37 @@
 #include "NoiseGenerator.h"
+#include <random>
 #include <limits>
 #include <cmath>
 #include <numbers>
+
+/* ------------------------ Custom Constructor ----------------------- */
+
+NoiseGenerator::NoiseGenerator() {
+    // Default Constructor generates random seed
+    std::random_device rd;
+    std::mt19937 gen(rd());
+    std::uniform_int_distribution<int> dist(
+        0, std::numeric_limits<int>::max()
+    );
+    this->seed = dist(gen);
+}
 
 /* ------------------------ Private Functions ------------------------ */
 
 std::uint32_t NoiseGenerator::hash(int x, int y) const {
     // Generates hash value to recall certain seeds
     // Converts values into unsigned ints and randomizes them
-    unsigned int ux = static_cast<unsigned int>(x) * 73856093U;
-    unsigned int uy = static_cast<unsigned int>(y) * 19349663U;
-    unsigned int useed = static_cast<unsigned int>(seed);
+    std::uint32_t ux = static_cast<std::uint32_t>(x) * 73856093U;
+    std::uint32_t uy = static_cast<std::uint32_t>(y) * 19349663U;
+    std::uint32_t useed = static_cast<std::uint32_t>(seed);
 
     // Calculates hash value
-    unsigned int h = ux ^ uy ^ useed;
+    std::uint32_t h = ux ^ uy ^ useed;
 
     // OPTIONAL: Add additional bit-mixing for more randomness
 
     return h;
 }
-
-// -------------------------------------------------------------------
 
 NoiseGenerator::Vector2 NoiseGenerator::getGradient(int x, int y) const {
     // Returns a Gradient Vector for lattice corners
@@ -39,21 +50,15 @@ NoiseGenerator::Vector2 NoiseGenerator::getGradient(int x, int y) const {
     return G;
 }
 
-// -------------------------------------------------------------------
-
 float NoiseGenerator::dotProduct(Vector2 v1, Vector2 v2) const {
     // Calculates dot product
     return (v1.vx * v2.vx) + (v1.vy * v2.vy);
 }
 
-// -------------------------------------------------------------------
-
 float NoiseGenerator::lerp(float a, float b, float t) const {
     // Calculates Linear Interpolation (lerp) for each point
     return a + (t * (b - a));
 }
-
-// -------------------------------------------------------------------
 
 float NoiseGenerator::fade(float t) const {
     // Modifies t values for smoother transitions between lattice borders
@@ -63,6 +68,10 @@ float NoiseGenerator::fade(float t) const {
 }
 
 /* ------------------------ Public Functions ------------------------ */
+
+int NoiseGenerator::getSeed() const {
+    return seed;
+}
 
 float NoiseGenerator::getNoise(float x, float y) const {
     // Calculates x & y values for 4 lattice corners
@@ -116,14 +125,30 @@ float NoiseGenerator::getNoise(float x, float y) const {
     return lerp(lerpTop, lerpBottom, ty);
 }
 
-// -------------------------------------------------------------------
-
 float NoiseGenerator::getOctaveNoise(float x, float y) const {
-    
-}
+    // Generates octaves of noise so that there are smaller features on large terrains
+    const int octaves = 4;
 
-// -------------------------------------------------------------------
+    // frequency = multiplier of scale (affects lattice size for each octave)
+    float frequency = 1.0;
+    // amplitude = how strong the noise is (influence on total noise value)
+    float amplitude = 1.0;
 
-void NoiseGenerator::setSeed(int seed) {
-    
+    // lacunarity = increases frequency (scale) for smaller features per octave
+    const float lacunarity = 2.0;
+    // persistence = halves amplitude for total affect on noise value
+    const float persistence = .5;
+
+    float totalNoise = 0;
+    float totalAmplitude = 0;
+
+    for (int i = 0; i < octaves; ++i) {
+        totalNoise += getNoise(x * frequency, y * frequency) * amplitude;
+        totalAmplitude += amplitude;
+        frequency *= lacunarity;
+        amplitude *= persistence;
+    }
+
+    // Normalizes totalNoise for final noise value
+    return totalNoise / totalAmplitude;
 }
