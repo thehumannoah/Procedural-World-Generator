@@ -1,10 +1,13 @@
 #pragma once
 #include "Tile.h"
-#include "World.h"
 
 class AttributeCalculator {
-    public:
+    private:
+        static constexpr float seaLevel = 0.4f;
+    
         float calculateTemperature(float elevationNorm, float latitudeNorm) const;
         Biome determineBiome(float elevationNorm, float temperature) const;
-        void calculateAttributes(World& world) const;
+    
+    public:
+        void calculateAttributes(Tile& tile, float latitudeNorm) const;
 };

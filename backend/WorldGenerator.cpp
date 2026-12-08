@@ -1,25 +1,39 @@
 #include "WorldGenerator.h"
-#include <cmath>
+#include <string>
+#include <sstream>
+
+WorldGenerator::WorldGenerator(std::string worldCode) {
+    std::stringstream ss(worldCode);
+    
+}
 
 void WorldGenerator::generateNoise() {
-}
-
-void WorldGenerator::getAttributes() {
-    AC.calculateAttributes(world);
-}
-
-void WorldGenerator::generateWorld() {   // TEMPORARY stub
-    int n = world.getSize();
-    for (int x = 0; x < n; ++x)
-        for (int y = 0; y < n; ++y) {
-            float dx = x - n / 2.f, dy = y - n / 2.f;
-            float e = 1.f - std::sqrt(dx * dx + dy * dy) / (n / 2.f);
-            Tile& t = world.getTile(x, y);
-            t.elevationValue = e;
-            t.biome = e < 0.2f ? Biome::DeepWater : e < 0.35f ? Biome::ShallowWater
-                    : e < 0.4f ? Biome::Beach : e < 0.7f ? Biome::Forest
-                    : e < 0.85f ? Biome::Mountain : Biome::MountainTop;
+    int size = world.getSize();
+    float scale = 10.0f / size;
+    for (int x = 0; x < size; ++x) {
+        for (int y = 0; y < size; ++y) {
+            Tile& currTile = world.getTile(x, y);
+            float noiseX = x * scale;
+            float noiseY = y * scale;
+            currTile.elevationValue = NG.getOctaveNoise(noiseX, noiseY);
         }
+    }
+}
+
+void WorldGenerator::calculateAttributes() {
+    int size = world.getSize();
+    for (int x = 0; x < size; ++x) {
+        for (int y = 0; y < size; ++y) {
+            Tile& currTile = world.getTile(x, y);
+            float latitudeNorm = (size == 1) ? 0.0f : std::abs((2.0f * y / (size - 1)) - 1.0f);
+            AC.calculateAttributes(currTile, latitudeNorm);
+        }
+    }
+}
+
+void WorldGenerator::generateWorld() {
+    generateNoise();
+    calculateAttributes();
 }
 
 const World& WorldGenerator::getWorld() const {
@@ -27,5 +41,5 @@ const World& WorldGenerator::getWorld() const {
 }
 
 std::string WorldGenerator::getWorldCode() const {
-    return "";
+    return worldCode;
 }
