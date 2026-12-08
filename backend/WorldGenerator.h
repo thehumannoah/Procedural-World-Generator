@@ -5,26 +5,27 @@
 #include "AttributeCalculator.h"
 
 enum class Mode {
-    Island,
-    Archipelago,
-    Continent
+    Island = 1,
+    Archipelago = 2,
+    Continent = 3
 };
 
 class WorldGenerator {
     private:
-        int seed;
+        std::string worldCode;
         Mode mode;
         World world;
         NoiseGenerator NG;
         AttributeCalculator AC;
     
         void generateNoise();
-        void getAttributes();
+        void calculateAttributes();
 
     public:
-        WorldGenerator(int seed, int size, Mode mode) : seed(seed), mode(mode), world(size), NG(seed) {}
+        WorldGenerator();
+        WorldGenerator(std::string worldCode);
 
         void generateWorld();
-        World& getWorld() const;
+        const World& getWorld() const;
         std::string getWorldCode() const;
 };

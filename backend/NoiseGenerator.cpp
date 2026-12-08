@@ -6,14 +6,18 @@
 
 /* ------------------------ Custom Constructor ----------------------- */
 
-NoiseGenerator::NoiseGenerator() {
-    // Default Constructor generates random seed
-    std::random_device rd;
-    std::mt19937 gen(rd());
-    std::uniform_int_distribution<int> dist(
-        0, std::numeric_limits<int>::max()
-    );
-    this->seed = dist(gen);
+NoiseGenerator::NoiseGenerator(int seed) {
+    // Constructor generates random seed if seed = 0
+    if (seed == 0) {    
+        std::random_device rd;
+        std::mt19937 gen(rd());
+        std::uniform_int_distribution<int> dist(
+            0, std::numeric_limits<int>::max()
+        );
+        this->seed = dist(gen);
+    } else {
+        this->seed = seed;
+    }
 }
 
 /* ------------------------ Private Functions ------------------------ */
@@ -28,7 +32,12 @@ std::uint32_t NoiseGenerator::hash(int x, int y) const {
     // Calculates hash value
     std::uint32_t h = ux ^ uy ^ useed;
 
-    // OPTIONAL: Add additional bit-mixing for more randomness
+    // Additional bit-mixing for more randomness
+    h ^= h >> 16;
+    h *= 0x85ebca6bU;
+    h ^= h >> 13;
+    h *= 0xc2b2ae35U;
+    h ^= h >> 16;
 
     return h;
 }
@@ -67,13 +76,7 @@ float NoiseGenerator::fade(float t) const {
     return (t*t*t) * (t * ((6 * t) - 15) + 10);
 }
 
-/* ------------------------ Public Functions ------------------------ */
-
-int NoiseGenerator::getSeed() const {
-    return seed;
-}
-
-float NoiseGenerator::getNoise(float x, float y) const {
+float NoiseGenerator::getNoiseValue(float x, float y) const {
     // Calculates x & y values for 4 lattice corners
     int x0 = std::floor(x);
     int x1 = x0 + 1;
@@ -125,6 +128,12 @@ float NoiseGenerator::getNoise(float x, float y) const {
     return lerp(lerpTop, lerpBottom, ty);
 }
 
+/* ------------------------ Public Functions ------------------------ */
+
+int NoiseGenerator::getSeed() const {
+    return seed;
+}
+
 float NoiseGenerator::getOctaveNoise(float x, float y) const {
     // Generates octaves of noise so that there are smaller features on large terrains
     const int octaves = 4;
@@ -143,12 +152,13 @@ float NoiseGenerator::getOctaveNoise(float x, float y) const {
     float totalAmplitude = 0;
 
     for (int i = 0; i < octaves; ++i) {
-        totalNoise += getNoise(x * frequency, y * frequency) * amplitude;
+        totalNoise += getNoiseValue(x * frequency, y * frequency) * amplitude;
         totalAmplitude += amplitude;
         frequency *= lacunarity;
         amplitude *= persistence;
     }
 
     // Normalizes totalNoise for final noise value
-    return totalNoise / totalAmplitude;
+    float noise = totalNoise / totalAmplitude;
+    return (noise + 1.0f) / 2.0f;
 }
