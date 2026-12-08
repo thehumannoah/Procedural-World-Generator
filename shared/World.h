@@ -24,5 +24,10 @@ class World {
             return tiles[x][y];
         }
 
+        const Tile& getTile(int x, int y) const {
+            if (x >= size || y >= size || x < 0 || y < 0) throw std::out_of_range("Dimensions out of range");
+            return tiles[x][y];
+        }
+
         int getSize() const {return size;}
 };

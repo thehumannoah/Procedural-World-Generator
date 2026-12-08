@@ -25,6 +25,6 @@ class WorldGenerator {
         WorldGenerator(int seed, int size, Mode mode) : seed(seed), mode(mode), world(size), NG(seed) {}
 
         void generateWorld();
-        World& getWorld() const;
+        const World& getWorld() const;
         std::string getWorldCode() const;
 };
