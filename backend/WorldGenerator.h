@@ -13,17 +13,27 @@ enum class Mode {
 class WorldGenerator {
     private:
         std::string worldCode;
+        int seed;
+        int size;
         Mode mode;
+
         World world;
         NoiseGenerator NG;
         AttributeCalculator AC;
-    
+
+        void parseWorldCode(const std::string& code);
+
         void generateNoise();
+        void applyGenerationMode();
         void calculateAttributes();
+
+        void generateIsland();
+        void generateArchipelago();
+        void generateContinent();
 
     public:
         WorldGenerator();
-        WorldGenerator(std::string worldCode);
+        void setWorldCode(const std::string& code);
 
         void generateWorld();
         const World& getWorld() const;

@@ -5,7 +5,7 @@
 float AttributeCalculator::calculateTemperature(float elevationNorm, float latitudeNorm) const {
     float latitudeModifier = std::pow(latitudeNorm, 1.6f);
     float elevationModifier = std::fmax(0.0f, ((elevationNorm - seaLevel)/(1 - 0.4f)));
-    float temperatureCelsius = (35 - (60 * latitudeModifier) - (20 * elevationModifier));
+    float temperatureCelsius = (35 - (25 * latitudeModifier) - (20 * elevationModifier));
     return temperatureCelsius;
 }
 
