@@ -12,5 +12,7 @@ struct MapConfig {
 
     bool isValid() const { return size >= kMinSize && size <= kMaxSize; }
     void clamp() { size = size < kMinSize ? kMinSize : (size > kMaxSize ? kMaxSize : size); }
-    void randomizeSeed() { seed = static_cast<int>(std::random_device{}()); }
+    void randomizeSeed() {
+    seed = static_cast<int>(std::random_device{}() & 0x7fffffff);
+}
 };

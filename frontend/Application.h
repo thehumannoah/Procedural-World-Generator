@@ -1,23 +1,29 @@
+
 #pragma once
+
 #include <memory>
 #include <SFML/Graphics.hpp>
+
 #include "MapConfig.h"
 #include "WorldGenerator.h"
 #include "WorldRenderer.h"
 
-// Owns the window, config, generator and renderer. Input + main loop live here.
 class Application {
 public:
     Application();
     void run();
 
 private:
+    void generate();
     void handleEvents();
-    void handleHeldKeys(float dt);
-    void generate();                 // build a new WorldGenerator from config
+    void handleButtonClick(sf::Vector2i mousePosition);
+    void drawUI();
 
     sf::RenderWindow window;
     MapConfig config;
-    std::unique_ptr<WorldGenerator> generator;   // WorldGenerator has no default ctor
+    std::unique_ptr<WorldGenerator> generator;
     WorldRenderer renderer;
+
+    sf::Font font;
+    bool fontLoaded = false;
 };
