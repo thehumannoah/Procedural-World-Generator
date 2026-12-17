@@ -2,6 +2,7 @@
 #pragma once
 
 #include <memory>
+#include <string>
 #include <SFML/Graphics.hpp>
 
 #include "MapConfig.h"
@@ -17,6 +18,7 @@ private:
     void generate();
     void handleEvents();
     void handleButtonClick(sf::Vector2i mousePosition);
+    void handleTextInput(const sf::Event::TextEntered& event);
     void drawUI();
 
     sf::RenderWindow window;
@@ -26,4 +28,9 @@ private:
 
     sf::Font font;
     bool fontLoaded = false;
+
+    // Seed input
+    std::string seedInput;
+    bool seedInputActive = false;
+    std::string seedError;
 };
