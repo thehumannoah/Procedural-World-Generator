@@ -11,6 +11,8 @@ sf::Color biomeColor(Biome b) {
         case Biome::Forest:       return {50, 120, 30};
         case Biome::Mountain:     return {130, 130, 125};
         case Biome::MountainTop:  return {245, 245, 245};
+        case Biome::Glacier:      return {185, 220, 235};
+        case Biome::Snow:         return {245, 249, 255};
         case Biome::Empty:        default: return {255, 0, 255}; // magenta = unassigned
     }
 }

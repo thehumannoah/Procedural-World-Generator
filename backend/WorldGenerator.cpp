@@ -128,7 +128,7 @@ void WorldGenerator::generateIsland() {
             Tile& currTile = world.getTile(x, y);
             float eOriginal = currTile.elevationValue;
             float eAdjusted = (eOriginal - 0.5f) * 3.0f + 0.5f;
-            float eNew = eOriginal - falloff;
+            float eNew = eAdjusted - falloff;
 
             currTile.elevationValue = std::clamp(eNew, 0.0f, 1.0f);
         }

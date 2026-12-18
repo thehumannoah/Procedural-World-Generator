@@ -29,9 +29,15 @@ Application::Application()
 
     window.setFramerateLimit(60);
 
+    #ifdef _WIN32
+    fontLoaded = font.openFromFile(
+        "C:/Windows/Fonts/arial.ttf"
+    );
+    #elif defined(__APPLE__)
     fontLoaded = font.openFromFile(
         "/System/Library/Fonts/Supplemental/Arial.ttf"
     );
+    #endif
 
     if (!fontLoaded) {
         std::cout << "Could not load Arial font. Check the font path.\n";
